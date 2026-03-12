@@ -2,6 +2,7 @@ require_relative 'player'
 require_relative 'board'
 
 class Game
+
   def initialize(player1, player2, board)
     @player = [player1,player2]
     @board = board
@@ -17,22 +18,33 @@ class Game
   end
 
   def player_choice
-    puts "\nPlayer #{current_player.name}'s turn. Type in your position:"
+    puts "\n#{current_player.name}'s turn. Type in your position:"
     player_input = gets.to_i
-    if @board.size.include?(player_input) == false
+    until @board.size.include?(player_input)
       puts "Invalid position. Type again:"
-    elsif @player == 1
+      player_input = gets.to_i
+    end
+    if @player == 1
       @board.size[player_input - 1] = current_player.marker
     else
       @board.size[player_input - 1] = current_player.marker
     end
-    switch_player
+  end
+
+  def game_ended?
+    Board::WIN_COMBINATIONS.any? do |combo|
+      combo.all?{|idx|@board.size[idx] == current_player.marker}
+    end
   end
 
   def start
-    loop do
-     @board.display
+     until game_ended?
+      @board.display
       player_choice
+      unless game_ended?
+        switch_player
+      end
     end
+    puts "#{current_player.name} wins!"
   end
 end
